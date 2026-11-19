@@ -1,8 +1,9 @@
 module.exports = {
-  widgetName: "jsDev",
+  widgetName: "GRUserDevice",
   server: "$",
-  file: "jsDev",
+  file: "GasketsRock_Static",
   uploadScript: "UploadToHTML",
   reloadScript: "Load Widget",
   startDevScript: "Set to Dev Mode",
 };
+

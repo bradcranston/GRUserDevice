@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bootstrap Table Preview</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- DataTables Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+    <style>
+        body {
+            background: #f8f9fa;
+            padding: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0">User Device Data Table</h4>
+                    </div>
+                    <div class="card-body p-0" id="table-content">
+                        <!-- Table will be rendered here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <!-- DataTables Bootstrap JS -->
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    
+    <script>
+        // Sample test data based on your data.json structure
+        const testData = [
+            {
+                "_kf_User": 15,
+                "deviceTypeDisplay": "iPhone/iPod",
+                "fmVersion": "Go 21.1.1.36",
+                "lastLogin": "2025-08-18",
+                "zzCreatedAcct": "Jim Cox"
+            },
+            {
+                "_kf_User": 40,
+                "deviceTypeDisplay": "iPad",
+                "fmVersion": "Go_iPad 21.1.1.36",
+                "lastLogin": "2025-08-18",
+                "zzCreatedAcct": "Jane Smith"
+            },
+            {
+                "_kf_User": 23,
+                "deviceTypeDisplay": "Windows",
+                "fmVersion": "Pro 21.0.2.206",
+                "lastLogin": "2025-08-19",
+                "zzCreatedAcct": "Bob Johnson"
+            },
+            {
+                "_kf_User": 67,
+                "deviceTypeDisplay": "macOS",
+                "fmVersion": "Pro 21.0.2.206",
+                "lastLogin": "2025-08-20",
+                "zzCreatedAcct": "Alice Brown"
+            },
+            {
+                "_kf_User": 89,
+                "deviceTypeDisplay": "iPhone/iPod",
+                "fmVersion": "Go 21.1.1.36",
+                "lastLogin": "2025-08-21",
+                "zzCreatedAcct": "Charlie Davis"
+            },
+            {
+                "_kf_User": 102,
+                "deviceTypeDisplay": "Android",
+                "fmVersion": "Go 21.1.1.36",
+                "lastLogin": "2025-08-22",
+                "zzCreatedAcct": "Diana Wilson"
+            },
+            {
+                "_kf_User": 118,
+                "deviceTypeDisplay": "Windows",
+                "fmVersion": "Pro 21.0.2.206",
+                "lastLogin": "2025-08-23",
+                "zzCreatedAcct": "Edward Taylor"
+            },
+            {
+                "_kf_User": 134,
+                "deviceTypeDisplay": "macOS",
+                "fmVersion": "Pro 21.0.2.206",
+                "lastLogin": "2025-08-24",
+                "zzCreatedAcct": "Fiona Martinez"
+            }
+        ];
+
+        // Load the built JavaScript and CSS content
+        fetch('./dist/index.html')
+            .then(response => response.text())
+            .then(html => {
+                // Extract and execute the JavaScript from the built file
+                const scriptMatch = html.match(/<script>(.*?)<\/script>/s);
+                if (scriptMatch) {
+                    eval(scriptMatch[1]);
+                    
+                    // Override the renderDataTable to render in our card body
+                    const originalRender = window.renderDataTable;
+                    window.renderDataTable = function(data) {
+                        // Clear the card body
+                        const cardBody = document.getElementById('table-content');
+                        cardBody.innerHTML = '';
+                        
+                        // Temporarily redirect document.body to our card body
+                        const originalAppendChild = document.body.appendChild;
+                        document.body.appendChild = function(element) {
+                            cardBody.appendChild(element);
+                        };
+                        
+                        // Call the original function
+                        originalRender(data);
+                        
+                        // Restore original appendChild
+                        document.body.appendChild = originalAppendChild;
+                    };
+                    
+                    // Test the function
+                    window.renderDataTable(testData);
+                }
+                
+                // Extract and apply the custom CSS
+                const styleMatch = html.match(/<style>(.*?)<\/style>/s);
+                if (styleMatch) {
+                    const style = document.createElement('style');
+                    style.textContent = styleMatch[1];
+                    document.head.appendChild(style);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading built files:', error);
+                document.getElementById('table-content').innerHTML = '<div class="alert alert-danger m-3">Error loading the table. Please make sure you have run <code>npm run build</code></div>';
+            });
+    </script>
+</body>
+</html>
